@@ -872,7 +872,7 @@ public:
 	}
 
 	// Input some baseline sequence to match against.
-	void InputRefFa( char *filename ) 
+	void InputRefFa( const char *filename ) 
 	{
 		int i, j, k ;
 		ReadFiles fa ;

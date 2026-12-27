@@ -5,6 +5,7 @@
 #include <time.h>
 #include <stdarg.h>
 
+#include <string>
 #include <vector>
 #include <pthread.h>
 
@@ -202,7 +203,7 @@ int main(int argc, char *argv[])
 		return 0 ;
 	}
 	
-	char outputPrefix[1024] = "t1k" ;
+	std::string outputPrefix = "t1k" ;
 	
 	Genotyper genotyper(11) ;
 	ReadFiles reads ;
@@ -263,7 +264,7 @@ int main(int argc, char *argv[])
 		}
 		else if ( c == 'o' )
 		{
-			strcpy( outputPrefix, optarg ) ;
+			outputPrefix = optarg ;
 		}
 		else if ( c == 't' )
 		{
@@ -524,8 +525,8 @@ int main(int argc, char *argv[])
   fpOutput = NULL ;
   if (outputReadAssignment)
   {
-    sprintf(buffer, "%s_assign.tsv", outputPrefix) ;
-    fpOutput = fopen(buffer, "w") ;
+    std::string assignPath = outputPrefix + "_assign.tsv" ;
+    fpOutput = fopen(assignPath.c_str(), "wb") ;
   }
 
 	if (threadCnt == 1)
@@ -655,8 +656,8 @@ int main(int argc, char *argv[])
 	bufferAllele[0] = new char[20 * refSet.Size() + 40] ;
 	bufferAllele[1] = new char[20 * refSet.Size()+ 40] ;
 	bufferAllele[2] = new char[20 * refSet.Size()+ 40] ;
-	sprintf(buffer, "%s_genotype.tsv", outputPrefix) ;
-	fpOutput = fopen(buffer, "w") ;	
+	std::string genotypePath = outputPrefix + "_genotype.tsv" ;
+	fpOutput = fopen(genotypePath.c_str(), "wb") ;	
 	for (i = 0 ; i < geneCnt ; ++i)
 	{
 		int calledAlleleCnt = genotyper.GetAlleleDescription(i, bufferAllele[0], bufferAllele[1],
@@ -674,15 +675,12 @@ int main(int argc, char *argv[])
 	fclose(fpOutput) ;
 	
 	// Output the representative alleles
-	sprintf(buffer, "%s_allele.tsv", outputPrefix) ;
-	genotyper.OutputRepresentativeAlleles(buffer) ;
+	std::string allelePath = outputPrefix + "_allele.tsv" ;
+	genotyper.OutputRepresentativeAlleles(allelePath.c_str()) ;
 
 	// Output the read that got assigned
-	if (hasMate)
-		sprintf(buffer, "%s_aligned_1.fa", outputPrefix) ;
-	else
-		sprintf(buffer, "%s_aligned.fa", outputPrefix) ;
-	fpOutput = fopen(buffer, "w") ;
+	std::string aligned1Path = hasMate ? (outputPrefix + "_aligned_1.fa") : (outputPrefix + "_aligned.fa") ;
+	fpOutput = fopen(aligned1Path.c_str(), "wb") ;
 	for (i = 0 ; i < readCnt ; ++i)	
 	{
 		if (reads1[i].fragmentAssigned)
@@ -694,8 +692,8 @@ int main(int argc, char *argv[])
 
 	if (hasMate)
 	{
-		sprintf(buffer, "%s_aligned_2.fa", outputPrefix) ;
-		fpOutput = fopen(buffer, "w") ;
+		std::string aligned2Path = outputPrefix + "_aligned_2.fa" ;
+		fpOutput = fopen(aligned2Path.c_str(), "wb") ;
 		for (i = 0 ; i < readCnt ; ++i)	
 		{
 			if (reads1[i].fragmentAssigned)
@@ -708,8 +706,8 @@ int main(int argc, char *argv[])
 
   if (hasBarcode)
 	{
-		sprintf(buffer, "%s_aligned_bc.fa", outputPrefix) ;
-		fpOutput = fopen(buffer, "w") ;
+		std::string alignedBcPath = outputPrefix + "_aligned_bc.fa" ;
+		fpOutput = fopen(alignedBcPath.c_str(), "wb") ;
 		for (i = 0 ; i < readCnt ; ++i)
 		{
 			if (reads1[i].fragmentAssigned)

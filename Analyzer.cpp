@@ -5,6 +5,7 @@
 #include <time.h>
 #include <stdarg.h>
 
+#include <string>
 #include <vector>
 #include <pthread.h>
 
@@ -226,7 +227,7 @@ int main(int argc, char *argv[])
 		return 0 ;
 	}
 	
-	char outputPrefix[1024] = "t1k" ;
+	std::string outputPrefix = "t1k" ;
 	
 	Genotyper genotyper(11) ;
 	ReadFiles reads ;
@@ -250,8 +251,8 @@ int main(int argc, char *argv[])
 	char alleleDelimiter = '\0' ;
   int varMaxGroupToResolve = 8 ;
 	
-	char refFile[1025] = "" ;
-	char alleleFile[1025] = "" ;
+	std::string refFile ;
+	std::string alleleFile ;
 	char alleleName[1025] = "" ;
 
 	std::map<std::string, int> barcodeStrToInt ;
@@ -266,11 +267,11 @@ int main(int argc, char *argv[])
 
 		if ( c == 'f' )
 		{
-			strcpy(refFile, optarg) ;
+			refFile = optarg ;
 		}
 		else if ( c == 'a' )
 		{
-			strcpy(alleleFile, optarg) ;
+			alleleFile = optarg ;
 		}
 		else if ( c == 'u' )
 		{
@@ -287,7 +288,7 @@ int main(int argc, char *argv[])
 		}
 		else if ( c == 'o' )
 		{
-			strcpy( outputPrefix, optarg ) ;
+			outputPrefix = optarg ;
 		}
 		else if ( c == 't' )
 		{
@@ -329,19 +330,19 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	if ( strlen(refFile) == 0 )
+	if ( refFile.empty() )
 	{
 		fprintf( stderr, "Need to use -f to specify the reference sequences.\n" );
 		return EXIT_FAILURE;
 	}
-	if ( strlen(alleleFile) == 0 )
+	if ( alleleFile.empty() )
 	{
 		fprintf( stderr, "Need to use -a to specify selected allele ids.\n" );
 		return EXIT_FAILURE;
 	}
 
 	std::map<std::string, int> selectedAlleles ;
-	fp = fopen(alleleFile, "r") ;
+	fp = fopen(alleleFile.c_str(), "r") ;
 	while (fgets(buffer, sizeof(buffer), fp) != NULL)
 	{
 		sscanf(buffer, "%s", alleleName) ;
@@ -350,7 +351,7 @@ int main(int argc, char *argv[])
 	}
 	fclose(fp) ;
 	genotyper.SetAlleleNameStructure(alleleDigitUnits, alleleDelimiter) ;
-	genotyper.InitRefSet(refFile, selectedAlleles) ;
+	genotyper.InitRefSet(refFile.c_str(), selectedAlleles) ;
 
 	SeqSet &refSet = genotyper.refSet ;
 	refSet.SetRefSeqSimilarity(filterAlignmentSimilarity) ;
@@ -669,7 +670,7 @@ int main(int argc, char *argv[])
 	}
 	
 	// Base level variation identification
-	sprintf(buffer, "%s_allele.vcf", outputPrefix) ;
+	std::string vcfPath = outputPrefix + "_allele.vcf" ;
 	VariantCaller variantCaller(refSet) ;
 	variantCaller.SetSeqAbundance(genotyper) ;
   variantCaller.SetMaxVarGroupToResolve(varMaxGroupToResolve) ;
@@ -683,7 +684,7 @@ int main(int argc, char *argv[])
 	}	
 	variantCaller.ComputeVariant(read1seq, read2seq, fragmentAssignments) ;
 	
-	variantCaller.OutputAlleleVCF(buffer) ;
+	variantCaller.OutputAlleleVCF(vcfPath.c_str()) ;
 	
 	// Handling barcode
 	if (hasBarcode)	
@@ -695,8 +696,8 @@ int main(int argc, char *argv[])
 				continue ;
 			barcodeSummary.AddFragment(reads1[i].seq, hasMate?reads2[i].seq:NULL, reads1[i].barcode, &variantCaller, fragmentAssignments[i]) ;	
 		}
-		sprintf(buffer, "%s_barcode_expr.tsv", outputPrefix) ;
-		FILE *fp = fopen(buffer, "w") ;
+		std::string barcodePath = outputPrefix + "_barcode_expr.tsv" ;
+		FILE *fp = fopen(barcodePath.c_str(), "wb") ;
 		barcodeSummary.Output(barcodeIntToStr, fp) ;
 		fclose(fp) ;
 	}
