@@ -1199,9 +1199,9 @@ public:
 		}		
 	}
 	
-	void OutputAlleleVCF(char *filename)
+	void OutputAlleleVCF(const char *filename)
 	{
-		FILE *fp = fopen(filename, "w") ;
+		FILE *fp = fopen(filename, "wb") ;
 		int i ;
 		int varCnt = finalVariants.size() ;	
 		char buffer[10] = "PASS" ;	

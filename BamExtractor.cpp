@@ -472,7 +472,7 @@ int main( int argc, char *argv[] )
 	int c, option_index ;
 	option_index = 0 ;
 	FILE *fpRef = NULL ;
-	char prefix[1024] = "toassemble" ;
+	std::string prefix = "toassemble" ;
 	char bcField[1024] = "" ; // barcode field in bam file.
 	char umiField[1024] = "" ; // UMI field
 	Alignments alignments ;
@@ -503,7 +503,7 @@ int main( int argc, char *argv[] )
 		}
 		else if ( c == 'o' )
 		{
-			strcpy( prefix, optarg ) ;
+			prefix = optarg ;
 		}
 		else if ( c == 'u' )
 		{
@@ -598,25 +598,25 @@ int main( int argc, char *argv[] )
 	FILE *fpUMI = NULL ; // the file holding UMI
 	if ( alignments.fragStdev == 0 )
 	{
-		sprintf( buffer, "%s.fq", prefix ) ;
-		fp1 = fopen( buffer, "w" ) ;
+		std::string outPath = prefix + ".fq" ;
+		fp1 = fopen( outPath.c_str(), "wb" ) ;
 	}
 	else
 	{
-		sprintf( buffer, "%s_1.fq", prefix ) ;
-		fp1 = fopen( buffer, "w" ) ;
-		sprintf( buffer, "%s_2.fq", prefix ) ;
-		fp2 = fopen( buffer, "w" ) ;
+		std::string outPath1 = prefix + "_1.fq" ;
+		fp1 = fopen( outPath1.c_str(), "wb" ) ;
+		std::string outPath2 = prefix + "_2.fq" ;
+		fp2 = fopen( outPath2.c_str(), "wb" ) ;
 	}
 	if ( bcField[0] )
 	{
-		sprintf( buffer, "%s_bc.fa", prefix ) ;
-		fpBc = fopen( buffer, "w" ) ;
+		std::string outPathBc = prefix + "_bc.fa" ;
+		fpBc = fopen( outPathBc.c_str(), "wb" ) ;
 	}
 	if ( umiField[0] )
 	{
-		sprintf( buffer, "%s_umi.fa", prefix ) ;
-		fpUMI = fopen( buffer, "w" ) ;
+		std::string outPathUmi = prefix + "_umi.fa" ;
+		fpUMI = fopen( outPathUmi.c_str(), "wb" ) ;
 	}
 
 	pthread_t *threads ;

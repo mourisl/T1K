@@ -83,16 +83,15 @@ class ReadFiles
 		}
 
 		// interleaved file is not frequently set. 0-no, 1-first line, 2-second line
-		void AddReadFile( char *file, bool fileHasMate, int fileInterleavedId = 0)
+		void AddReadFile( const char *file, bool fileHasMate, int fileInterleavedId = 0)
 		{
 			if ( fpUsed >= MAX_READ_FILE )
 			{
 				fprintf( stderr, "The number of read files exceeds the limit %d.\n", MAX_READ_FILE ) ;
 				exit( 1 ) ;
 			}
-			char buffer[1024], fileName[1024] ;
 
-			gzFp[ fpUsed ] = gzopen( file, "r" ) ;
+			gzFp[ fpUsed ] = gzopen( file, "rb" ) ;
 			inSeq[ fpUsed ] = kseq_init( gzFp[ fpUsed ] ) ;
 
 			kseq_read( inSeq[ fpUsed ] ) ;

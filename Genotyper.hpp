@@ -707,7 +707,7 @@ public:
 		}
 	}
 
-	void InitRefSet(char *filename)
+	void InitRefSet(const char *filename)
 	{
 		int i, j ;
 
@@ -732,7 +732,7 @@ public:
 		InitAlleleInfo() ;
 	}
 
-	void InitRefSet(char *filename, const std::map<std::string, int> &selectedAlleles)
+	void InitRefSet(const char *filename, const std::map<std::string, int> &selectedAlleles)
 	{
 		int i, j ;
 
@@ -2181,10 +2181,10 @@ public:
 		return ret ;
 	}
 
-	void OutputRepresentativeAlleles(char *filename)
+	void OutputRepresentativeAlleles(const char *filename)
 	{
 		int i, j ;
-		FILE *fp = fopen(filename, "w") ;
+		FILE *fp = fopen(filename, "wb") ;
 		for (i = 0 ; i < geneCnt ; ++i)
 		{
 			int size = selectedAlleles[i].size() ;
